@@ -11,7 +11,7 @@ typeName.addEventListener('change', () => displayUsers(userData));
 
 async function fetchUsers() {
     const count = Number(numUsers.value)
-   
+
     if (!count || count <= 0 || count > 1000) {
         showError("Please enter a valid number of users between 0-1000")
         userData = null
@@ -24,7 +24,7 @@ async function fetchUsers() {
         showError("Check on your Internet, the request took too long.");
     }, 20000);
 
-    fetch(`https://randomuser.me/api/?results=${count}`)
+    fetch("http://localhost:3000/users?count=" + count)
         .then(response => {
             if (!response.ok) {
                 clearTimeout(timeoutId);
@@ -38,7 +38,7 @@ async function fetchUsers() {
             userData = data.results
             displayUsers(userData);
         })
-        .catch(error=> {
+        .catch(error => {
             clearTimeout(timeoutId);
             showError(`Failed to fetch users: ${error.message}`);
             console.error(`Fetch error:`, error);
@@ -47,30 +47,30 @@ async function fetchUsers() {
 
 function showError(message) {
     if (errorAlert) {
-    errorAlert.textContent = message;
-    errorAlert.classList.remove('d-none');
-    errorAlert.classList.add('alert', 'alert-danger', 'mt-3');
+        errorAlert.textContent = message;
+        errorAlert.classList.remove('d-none');
+        errorAlert.classList.add('alert', 'alert-danger', 'mt-3');
 
     }
 }
 
 function hideError() {
-    errorAlert.classList.add('d-none'); 
+    errorAlert.classList.add('d-none');
     errorAlert.classList.remove('alert', 'alert-danger', 'mt-3');
 }
 
 function displayUsers(users) {
     numUsers.value = users ? users.length : null;
-    
-    if (!users || users.length === 0){
+
+    if (!users || users.length === 0) {
         userContainer.innerHTML = '<div class="text-center"> No users found </div>';
         return;
     }
     const nameType = typeName.value || 'first';
 
-    const usersHTML = users.map((user,i) => {
+    const usersHTML = users.map((user, i) => {
         let displayName;
-        switch(nameType) {
+        switch (nameType) {
             case 'first':
                 displayName = user.name.first;
                 break;
@@ -80,7 +80,7 @@ function displayUsers(users) {
             default:
                 displayName = `${user.name.first}`;
         }
-        
+
         return `
             <div class="user-row d-flex justify-content-between align-items-center bg-light shadow-sm rounded-pill p-3 mb-2" data-index="${i}">
                 <div class="text-center" style="flex: 1">${displayName}</div>
@@ -129,26 +129,26 @@ function openModal(index) {
     </div>
     `
     document.getElementById('deleteUser').onclick = () => {
-        userData.splice(index,1);
+        userData.splice(index, 1);
         displayUsers(userData);
         modal.hide()
-    };  
+    };
 
     document.getElementById('editUser').onclick = () => {
-         const newFirst = prompt("Enter new first name:", user.name.first);
+        const newFirst = prompt("Enter new first name:", user.name.first);
         const newLast = prompt("Enter new last name:", user.name.last);
         const newEmail = prompt("Enter new email:", user.email);
         const newGender = prompt("Enter new gender:", user.gender);
         const newCountry = prompt("Enter new country:", user.location.country);
 
-        
+
         if (newFirst) user.name.first = newFirst;
         if (newLast) user.name.last = newLast;
         if (newEmail) user.email = newEmail;
         if (newGender) user.gender = newGender;
         if (newCountry) user.location.country = newCountry;
 
-        
+
         displayUsers(userData);
         modal.hide();
     };
